@@ -84,7 +84,7 @@ class SectionErrorBoundaryInner extends Component<SectionProps, SectionState> {
         <div className="card p-5 flex flex-col items-center gap-2 text-center">
           <AlertTriangle className="w-5 h-5 text-warning" />
           <p className="text-xs text-slate-500">
-            {this.props.label ? `${this.props.label} failed to render` : 'Section unavailable'}
+            {this.props.label ? `${this.props.label}: ` : ''}No data available right now
           </p>
           <button
             className="text-[11px] text-accent hover:underline"

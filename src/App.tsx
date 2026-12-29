@@ -1,17 +1,20 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Shell } from './components/layout/Shell'
 import { ErrorBoundary } from './components/ui/ErrorBoundary'
 import { ChartSkeleton } from './components/ui/Skeleton'
 import { AuthProvider, useAuthContext } from './components/AuthProvider'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { fetchActivities, fetchSimulations, fetchMembers, fetchAdmins, fetchObjections } from './api/client'
 import { resolveEffectiveDates } from './lib/dateUtils'
-import OverviewPage from './pages/OverviewPage'
 import LoginPage from './pages/LoginPage'
-import SignupPage from './pages/SignupPage'
+const SignupPage = lazy(() => import('./pages/SignupPage'))
 
+// The dashboard shell (sidebar, charts, AI bubble) and the overview are only
+// needed once someone is signed in. Loading them lazily keeps recharts and
+// framer-motion off the login page's critical path.
+const Shell = lazy(() => import('./components/layout/Shell').then((m) => ({ default: m.Shell })))
+const OverviewPage = lazy(() => import('./pages/OverviewPage'))
 const SimulationsPage = lazy(() => import('./pages/SimulationsPage'))
 const CertificationPage = lazy(() => import('./pages/CertificationPage'))
 const ConversationalPage = lazy(() => import('./pages/ConversationalPage'))
@@ -81,12 +84,36 @@ function saveCache() {
 // Hydrate React Query cache from localStorage before anything renders
 restoreCache()
 
-// Persist to localStorage whenever a query succeeds
+// Persist to localStorage after queries succeed. Serialising the whole cache
+// (several MB of simulations) is synchronous and used to run once per query
+// result, stalling the main thread right as the first data arrived. Coalesce
+// bursts into a single write shortly after the last update; flush on hide so
+// nothing is lost when the tab closes.
+let saveTimer: ReturnType<typeof setTimeout> | null = null
+function scheduleSave() {
+  if (saveTimer) clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => {
+    saveTimer = null
+    saveCache()
+  }, 800)
+}
+function flushSave() {
+  if (!saveTimer) return
+  clearTimeout(saveTimer)
+  saveTimer = null
+  saveCache()
+}
 queryClient.getQueryCache().subscribe((event) => {
   if (event.type === 'updated' && event.query.state.status === 'success') {
-    saveCache()
+    scheduleSave()
   }
 })
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushSave)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSave()
+  })
+}
 // ──────────────────────────────────────────────────────────────────────────────
 
 // Fire all API requests immediately at module load — before React renders anything.
@@ -107,6 +134,8 @@ if (localStorage.getItem('auth_token')) {
 // Preload all lazy page chunks during browser idle time so navigations are instant.
 // Data is already in-flight above; this races the chunk download against that.
 const _preloadChunks = () => {
+  import('./components/layout/Shell')
+  import('./pages/OverviewPage')
   import('./pages/SimulationsPage')
   import('./pages/CertificationPage')
   import('./pages/ConversationalPage')
@@ -118,13 +147,30 @@ const _preloadChunks = () => {
   import('./pages/ReportsPage')
   import('./pages/SettingsPage')
 }
-if ('requestIdleCallback' in window) {
-  window.requestIdleCallback(_preloadChunks, { timeout: 3000 })
-} else {
-  setTimeout(_preloadChunks, 1000)
+// Only for signed-in visitors: on the login page these chunks are not needed
+// and would compete with the login screen for bandwidth. Signed-in visitors
+// start downloading the shell straight away, in parallel with the data
+// requests above, so the lazy split adds no delay for them.
+if (localStorage.getItem('auth_token')) {
+  import('./components/layout/Shell')
+  import('./pages/OverviewPage')
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(_preloadChunks, { timeout: 3000 })
+  } else {
+    setTimeout(_preloadChunks, 1000)
+  }
 }
 
 function PageFallback() {
+  return (
+    <div className="p-6 space-y-4">
+      <ChartSkeleton height={120} />
+      <ChartSkeleton height={280} />
+    </div>
+  )
+}
+
+function ShellFallback() {
   return (
     <div className="p-6 space-y-4">
       <ChartSkeleton height={120} />
@@ -141,13 +187,14 @@ function AppRoutes() {
       {!isAuthenticated ? (
         <>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/signup" element={<Suspense fallback={null}><SignupPage /></Suspense>} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </>
       ) : (
         <Route
           path="*"
           element={
+            <Suspense fallback={<ShellFallback />}>
             <Shell>
               <ErrorBoundary>
                 <Suspense fallback={<PageFallback />}>
@@ -168,6 +215,7 @@ function AppRoutes() {
                 </Suspense>
               </ErrorBoundary>
             </Shell>
+            </Suspense>
           }
         />
       )}

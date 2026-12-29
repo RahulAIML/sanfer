@@ -47,7 +47,7 @@ export default function SettingsPage() {
           {es ? 'Idioma' : 'Language'}
         </h2>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-medium text-slate-200">{es ? 'Idioma de la plataforma' : 'Platform language'}</p>
             <p className="text-xs text-slate-500 mt-0.5">{es ? 'Español o Inglés' : 'Spanish or English'}</p>
@@ -58,7 +58,7 @@ export default function SettingsPage() {
                 key={lang}
                 onClick={() => setLanguage(lang)}
                 className={cn(
-                  'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition-all',
+                  'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium whitespace-nowrap transition-all',
                   language === lang
                     ? 'bg-accent/15 border-accent/40 text-accent'
                     : 'bg-surface border-line text-slate-400 hover:text-slate-200',

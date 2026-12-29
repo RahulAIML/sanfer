@@ -126,6 +126,21 @@ export default function CertificationPage() {
     )
   }
 
+  // Without this, a failed request rendered as zeros, which reads as real data.
+  if (simsQ.isError || certDataQ.isError || certStatsQ.isError) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
+        <p className="text-slate-400">{t('error')}</p>
+        <button
+          onClick={() => { simsQ.refetch(); certDataQ.refetch(); certStatsQ.refetch() }}
+          className="btn-primary"
+        >
+          {t('retry')}
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}

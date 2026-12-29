@@ -39,6 +39,7 @@ export default defineConfig({
           'vendor-ai': ['@google/generative-ai', 'react-markdown'],
           'vendor-icons': ['lucide-react'],
           'vendor-dates': ['date-fns'],
+          'vendor-utils': ['clsx', 'tailwind-merge'],
         },
       },
     },
