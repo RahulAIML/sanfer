@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../components/AuthProvider'
 import { validateEmail } from '../lib/password'
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react'
@@ -113,11 +113,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="rp-auth-links">
-          Don't have an account?{' '}
-          <Link to="/signup">Sign up</Link>
-        </p>
-        <p className="rp-auth-note">Protected dashboard. Please use your company credentials.</p>
+        <p className="rp-auth-note" style={{ marginTop: 20 }}>Protected dashboard. Please use your company credentials.</p>
 
         <p className="rp-auth-footer">© 2026 RolPlay | All rights reserved</p>
       </div>

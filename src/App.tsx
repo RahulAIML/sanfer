@@ -8,7 +8,6 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { fetchActivities, fetchSimulations, fetchMembers, fetchAdmins, fetchObjections } from './api/client'
 import { resolveEffectiveDates } from './lib/dateUtils'
 import LoginPage from './pages/LoginPage'
-const SignupPage = lazy(() => import('./pages/SignupPage'))
 
 // The dashboard shell (sidebar, charts, AI bubble) and the overview are only
 // needed once someone is signed in. Loading them lazily keeps recharts and
@@ -187,7 +186,7 @@ function AppRoutes() {
       {!isAuthenticated ? (
         <>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<Suspense fallback={null}><SignupPage /></Suspense>} />
+          <Route path="/signup" element={<Navigate to="/login" replace />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </>
       ) : (
@@ -210,6 +209,7 @@ function AppRoutes() {
                     <Route path="/business-lines" element={<BusinessLinesPage />} />
                     <Route path="/reports" element={<ReportsPage />} />
                     <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="/signup" element={<Navigate to="/" replace />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>
