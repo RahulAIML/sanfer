@@ -73,134 +73,118 @@ export default function SignupPage() {
   const displayError = fieldError || error
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex items-center justify-center mb-8">
-          <div className="w-12 h-12 rounded-lg flex items-center justify-center font-bold text-white text-lg bg-gradient-to-br from-blue-500 to-purple-600">
-            SF
-          </div>
-          <span className="ml-3 font-bold text-xl text-white">Sanfer Dashboard</span>
+    <main className="rp-auth">
+      <div className="rp-auth-card">
+        <div className="rp-auth-logo">
+          <img src="/rolplay-logo.svg" alt="RolPlay" width={145} height={34} />
+        </div>
+        <p className="rp-auth-client">Sanfer Dashboard</p>
+
+        <div className="rp-auth-heading">
+          <h1>Create Account</h1>
+          <p>Sign up to get started</p>
         </div>
 
-        {/* Signup Card */}
-        <div className="bg-slate-800 rounded-lg shadow-xl border border-slate-700 p-8">
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-white mb-2">Create Account</h1>
-            <p className="text-sm text-slate-400">Sign up to get started</p>
+        {displayError && (
+          <div className="rp-auth-alert" role="alert" aria-live="polite">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{displayError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="rp-auth-form">
+          <div className="rp-auth-field">
+            <label htmlFor="fullName">Full Name</label>
+            <input
+              id="fullName"
+              name="fullName"
+              type="text"
+              autoComplete="name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="John Doe"
+              className="rp-auth-input"
+            />
           </div>
 
-          {/* Error Banner */}
-          {displayError && (
-            <div className="mb-6 p-3 bg-red-500/10 border border-red-500/30 rounded-lg flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-              <span className="text-sm text-red-500">{displayError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Full Name */}
-            <div>
-              <label htmlFor="fullName" className="block text-sm font-medium text-slate-300 mb-2">
-                Full Name
-              </label>
-              <input
-                id="fullName"
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="John Doe"
-                className="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              />
-            </div>
-
-            {/* Email */}
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-2">
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                className="w-full px-4 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              />
-            </div>
-
-            {/* Password */}
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-slate-300 mb-2">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-2 pr-10 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-300"
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
-              <p className="text-xs text-slate-400 mt-2">Min 8 chars, uppercase, lowercase, number, special char</p>
-            </div>
-
-            {/* Confirm Password */}
-            <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-300 mb-2">
-                Confirm Password
-              </label>
-              <div className="relative">
-                <input
-                  id="confirmPassword"
-                  type={showConfirm ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-2 pr-10 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-300"
-                >
-                  {showConfirm ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full mt-6 px-4 py-2.5 rounded-lg font-semibold text-white transition-all disabled:opacity-50 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
-            >
-              {isLoading ? 'Creating account...' : 'Sign Up'}
-            </button>
-          </form>
-
-          {/* Link to Login */}
-          <div className="mt-6 text-center">
-            <p className="text-slate-400 text-sm">
-              Already have an account?{' '}
-              <Link to="/login" className="text-blue-400 hover:text-blue-300 font-medium">
-                Sign in
-              </Link>
-            </p>
+          <div className="rp-auth-field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@company.com"
+              className="rp-auth-input"
+            />
           </div>
 
-          <p className="text-xs text-slate-500 text-center mt-4">Protected dashboard. Please use your company credentials.</p>
-        </div>
+          <div className="rp-auth-field">
+            <label htmlFor="password">Password</label>
+            <div className="rp-auth-password">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="rp-auth-input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="rp-auth-eye"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
+            <p className="rp-auth-hint">Min 8 chars, uppercase, lowercase, number, special char</p>
+          </div>
+
+          <div className="rp-auth-field">
+            <label htmlFor="confirmPassword">Confirm Password</label>
+            <div className="rp-auth-password">
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type={showConfirm ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••"
+                className="rp-auth-input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirm(!showConfirm)}
+                className="rp-auth-eye"
+                aria-label={showConfirm ? 'Hide password confirmation' : 'Show password confirmation'}
+                aria-pressed={showConfirm}
+              >
+                {showConfirm ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" disabled={isLoading} className="rp-auth-submit">
+            {isLoading ? 'Creating account...' : 'Sign Up'}
+          </button>
+        </form>
+
+        <p className="rp-auth-links">
+          Already have an account?{' '}
+          <Link to="/login">Sign in</Link>
+        </p>
+        <p className="rp-auth-note">Protected dashboard. Please use your company credentials.</p>
+
+        <p className="rp-auth-footer">© 2026 RolPlay | All rights reserved</p>
       </div>
-    </div>
+    </main>
   )
 }
