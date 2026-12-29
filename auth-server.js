@@ -8,17 +8,6 @@ let pool = null
 // scoped to one dashboard — a Sanfer account must not open Apotex.
 const DASHBOARD = process.env.DASHBOARD_NAME ?? 'Sanfer'
 
-// Password strength validation (mirrors frontend validation)
-function validatePasswordStrength(password) {
-  const errors = []
-  if (password.length < 8) errors.push('Password must be at least 8 characters')
-  if (!/[A-Z]/.test(password)) errors.push('Password must contain an uppercase letter')
-  if (!/[a-z]/.test(password)) errors.push('Password must contain a lowercase letter')
-  if (!/[0-9]/.test(password)) errors.push('Password must contain a number')
-  if (!/[^a-zA-Z0-9]/.test(password)) errors.push('Password must contain a special character')
-  return { valid: errors.length === 0, errors }
-}
-
 export function initializePool() {
   if (pool) return pool
 
@@ -199,17 +188,6 @@ export async function getUserPasswordHash(email) {
   return result.rows[0]?.password_hash || null
 }
 
-export async function createUser(email, passwordHash, fullName = '', role = 'user') {
-  const p = initializePool()
-  const result = await p.query(
-    `INSERT INTO users (email, dashboard, password_hash, full_name, role, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
-     RETURNING id, email, full_name, role, created_at`,
-    [email.toLowerCase(), DASHBOARD, passwordHash, fullName, role]
-  )
-  return result.rows[0]
-}
-
 export async function loginHandler(req, res) {
   try {
     const { email, password } = req.body
@@ -255,46 +233,9 @@ export async function logoutHandler(req, res) {
   return res.json({ message: 'Logged out' })
 }
 
-export async function signupHandler(req, res) {
-  try {
-    const { email, password, full_name } = req.body
-
-    if (!email || !password || !full_name) {
-      return res.status(400).json({ message: 'Email, password, and full name are required' })
-    }
-
-    const strength = validatePasswordStrength(password)
-    if (!strength.valid) {
-      return res.status(400).json({ message: strength.errors[0] })
-    }
-
-    const existing = await findUserByEmail(email)
-    if (existing) {
-      return res.status(409).json({ message: 'Email already registered' })
-    }
-
-    const passwordHash = await hashPassword(password)
-    const user = await createUser(email, passwordHash, full_name, 'user')
-
-    const token = signToken(user)
-    return res.status(201).json({
-      message: 'Account created successfully',
-      token,
-      user: {
-        id: user.id,
-        email: user.email,
-        full_name: user.full_name,
-        role: user.role,
-        created_at: user.created_at,
-      },
-    })
-  } catch (error) {
-    console.error('[/api/auth/signup] Error:', error)
-    if (error.code === '23505') {
-      return res.status(409).json({ message: 'Email already registered' })
-    }
-    return res.status(500).json({ message: 'Internal server error' })
-  }
+// The dashboard is sign-in only. Existing accounts keep their current access.
+export function signupHandler(req, res) {
+  return res.status(404).json({ message: 'Not found' })
 }
 
 // Gate for the upstream data proxy: the dashboard's data must not be

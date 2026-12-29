@@ -107,7 +107,7 @@ app.use((req, res, next) => {
 
 // ─── Auth endpoints ──────────────────────────────────────────────────
 app.post('/api/auth/login', rateLimitAuth, loginHandler)
-app.post('/api/auth/signup', rateLimitAuth, signupHandler)
+app.all('/api/auth/signup', signupHandler)
 app.post('/api/auth/logout', logoutHandler)
 app.get('/api/auth/me', meHandler)
 
