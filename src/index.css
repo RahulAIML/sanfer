@@ -190,3 +190,214 @@ html:not(.dark) .text-slate-400 { color: #71717a; }
 .dark .recharts-polar-grid-concentric path { stroke: rgba(255,255,255,0.05) !important; }
 .recharts-polar-angle-axis-tick text { fill: #52525b !important; font-size: 11px !important; }
 .dark .recharts-polar-angle-axis-tick text { fill: #71717a !important; }
+
+/* ─── RolPlay sign-in / sign-up (matches the RolPlay product login) ───────
+   Centered white card on a light grey page, official RolPlay logo, maroon
+   #84060B primary button. Colours follow html.dark when the app is in dark mode. */
+.rp-auth {
+  --rp-primary: #84060b;
+  --rp-primary-hover: #6b0509;
+  --rp-bg: #f8f9fa;
+  --rp-card: #ffffff;
+  --rp-border: #dee2e6;
+  --rp-text: #212529;
+  --rp-muted: #6c757d;
+  --rp-input-bg: #ffffff;
+  --rp-danger: #a3121a;
+  --rp-danger-bg: #fdf2f2;
+  --rp-danger-border: #f1c2c4;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  background: var(--rp-bg);
+  color: var(--rp-text);
+  font-family: 'Poppins', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.dark .rp-auth {
+  --rp-bg: #1d1d1b;
+  --rp-card: #262625;
+  --rp-border: #3a3a38;
+  --rp-text: #f5f5f4;
+  --rp-muted: #a8a8a3;
+  --rp-input-bg: #1f1f1e;
+  --rp-primary: #a3121a;
+  --rp-primary-hover: #b91820;
+  --rp-danger: #f28b8f;
+  --rp-danger-bg: rgba(163, 18, 26, 0.18);
+  --rp-danger-border: rgba(242, 139, 143, 0.35);
+}
+.rp-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--rp-card);
+  border: 1px solid var(--rp-border);
+  border-radius: 8px;
+  padding: 32px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  animation: rp-auth-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rp-auth-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-auth-card { animation: none; }
+}
+@media (max-width: 420px) {
+  .rp-auth { padding: 24px 12px; }
+  .rp-auth-card { padding: 24px 20px; }
+}
+.rp-auth-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.rp-auth-logo img {
+  height: 40px;
+  width: auto;
+  max-width: 170px;
+  object-fit: contain;
+}
+.rp-auth-client {
+  margin: -14px 0 20px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--rp-muted);
+}
+.rp-auth-heading { margin-bottom: 24px; text-align: center; }
+.rp-auth-heading h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--rp-text);
+}
+.rp-auth-heading p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--rp-muted);
+}
+.rp-auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--rp-danger-border);
+  background: var(--rp-danger-bg);
+  color: var(--rp-danger);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.rp-auth-alert svg { flex-shrink: 0; margin-top: 2px; }
+.rp-auth-form { display: flex; flex-direction: column; gap: 16px; }
+.rp-auth-field { display: flex; flex-direction: column; gap: 8px; }
+.rp-auth-field label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--rp-text);
+}
+.rp-auth-input {
+  width: 100%;
+  height: 38px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--rp-text);
+  background: var(--rp-input-bg);
+  border: 1px solid var(--rp-border);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.rp-auth-input::placeholder { color: #adb5bd; }
+.rp-auth-input:focus {
+  border-color: var(--rp-primary);
+  box-shadow: 0 0 0 3px rgba(132, 6, 11, 0.15);
+}
+.rp-auth-input:disabled { opacity: 0.65; cursor: not-allowed; }
+.rp-auth-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--rp-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--rp-input-bg) inset;
+}
+.rp-auth-password { position: relative; }
+.rp-auth-password .rp-auth-input { padding-right: 42px; }
+.rp-auth-eye {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--rp-muted);
+  cursor: pointer;
+}
+.rp-auth-eye:hover { color: var(--rp-text); }
+.rp-auth-hint { margin: 0; font-size: 12px; color: var(--rp-muted); }
+.rp-auth-submit {
+  width: 100%;
+  height: 42px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--rp-primary);
+  border-radius: 6px;
+  background: var(--rp-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.rp-auth-submit:hover:not(:disabled) {
+  background: var(--rp-primary-hover);
+  border-color: var(--rp-primary-hover);
+}
+.rp-auth-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+.rp-auth :focus-visible {
+  outline: 2px solid var(--rp-primary);
+  outline-offset: 2px;
+}
+.rp-auth-links {
+  margin: 24px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--rp-muted);
+}
+.rp-auth-links a { color: var(--rp-primary); font-weight: 600; text-decoration: none; }
+.dark .rp-auth-links a { color: #f28b8f; }
+.rp-auth-links a:hover { text-decoration: underline; }
+.rp-auth-note {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--rp-muted);
+}
+.rp-auth-footer {
+  margin: 24px 0 0;
+  padding-top: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rp-text);
+}
+.rp-auth-spin { animation: rp-auth-spin 0.8s linear infinite; }
+@keyframes rp-auth-spin { to { transform: rotate(360deg); } }
