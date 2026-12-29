@@ -136,8 +136,8 @@ function classifyError(err: unknown, language: 'es' | 'en'): string {
 
   if (lower.includes('api_key') || lower.includes('api key') || lower.includes('401') || lower.includes('403')) {
     return language === 'es'
-      ? 'API key inválida o no autorizada. Verifica VITE_GEMINI_API_KEY.'
-      : 'Invalid or unauthorized API key. Check your VITE_GEMINI_API_KEY.'
+      ? 'El asistente de IA no está disponible en este momento. Intenta más tarde.'
+      : 'The AI assistant is not available right now. Please try again later.'
   }
   if (lower.includes('429') || lower.includes('quota') || lower.includes('rate')) {
     return language === 'es'
@@ -146,8 +146,8 @@ function classifyError(err: unknown, language: 'es' | 'en'): string {
   }
   if (lower.includes('404') || lower.includes('not found') || lower.includes('model')) {
     return language === 'es'
-      ? `Modelo no encontrado: ${GEMINI_MODEL}. Verifica tu configuración.`
-      : `Model not found: ${GEMINI_MODEL}. Check your configuration.`
+      ? 'El asistente de IA no está disponible en este momento. Intenta más tarde.'
+      : 'The AI assistant is not available right now. Please try again later.'
   }
   if (lower.includes('timeout') || lower.includes('timed out') || lower.includes('aborted')) {
     return language === 'es'

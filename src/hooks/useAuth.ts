@@ -28,7 +28,12 @@ export function useAuth() {
       })
 
       if (!response.ok) {
-        const data = await response.json()
+        const data = await response.json().catch(() => ({}))
+        // Credential and validation messages are shown as before; server-side
+        // failures (5xx) get a friendly message instead of a technical one.
+        if (response.status >= 500) {
+          throw new Error('Sign-in is not available right now. Please try again in a few minutes.')
+        }
         throw new Error(data.message || 'Login failed')
       }
 
@@ -43,7 +48,10 @@ export function useAuth() {
 
       return { token: newToken, user: newUser }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Login failed'
+      // A network failure surfaces as a browser TypeError ("Failed to fetch").
+      const message = err instanceof TypeError
+        ? 'Sign-in is not available right now. Please check your connection and try again.'
+        : err instanceof Error ? err.message : 'Login failed'
       setError(message)
       throw err
     } finally {

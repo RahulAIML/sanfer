@@ -4,7 +4,7 @@ import express from 'express'
 import { readFile } from 'fs/promises'
 import { join, extname } from 'path'
 import { fileURLToPath } from 'url'
-import { gzipSync } from 'zlib'
+import { gzipSync, brotliCompressSync, constants as zlibConstants } from 'zlib'
 import bodyParser from 'body-parser'
 import {
   initializePool,
@@ -45,8 +45,29 @@ function acceptsGzip(req) {
   return (req.headers['accept-encoding'] ?? '').includes('gzip')
 }
 
-function send(req, res, payload, gz) {
-  if (gz && acceptsGzip(req)) {
+function acceptsBrotli(req) {
+  // Honour an explicit refusal such as "br;q=0".
+  const m = /(?:^|,)\s*br\s*(?:;\s*q=([0-9.]+))?\s*(?:,|$)/i.exec(req.headers['accept-encoding'] ?? '')
+  return Boolean(m) && (m[1] === undefined || Number(m[1]) > 0)
+}
+
+// Brotli (quality 5) shrinks the large simulations payload by about a quarter
+// versus gzip at a similar compression cost. Computed once per cache entry.
+function brotliOf(entry) {
+  if (entry.br === undefined) {
+    entry.br = brotliCompressSync(Buffer.from(entry.body ?? entry.data), {
+      params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 5 },
+    })
+  }
+  return entry.br
+}
+
+function send(req, res, payload, gz, entry) {
+  if (entry && acceptsBrotli(req) && (gz || entry.gz)) {
+    res.setHeader('Content-Encoding', 'br')
+    res.setHeader('Vary', 'Accept-Encoding')
+    res.end(brotliOf(entry))
+  } else if (gz && acceptsGzip(req)) {
     res.setHeader('Content-Encoding', 'gzip')
     res.setHeader('Vary', 'Accept-Encoding')
     res.end(gz)
@@ -121,7 +142,7 @@ async function proxyRequest(req, res, route) {
   if (cached && Date.now() - cached.ts < CACHE_TTL) {
     res.setHeader('Content-Type', 'application/json')
     res.setHeader('X-Cache', 'HIT')
-    send(req, res, cached.body, cached.gz)
+    send(req, res, cached.body, cached.gz, cached)
     return
   }
 
@@ -140,10 +161,11 @@ async function proxyRequest(req, res, route) {
       return
     }
     const gz = gzipSync(body)
-    apiCache.set(key, { body, gz, ts: Date.now() })
+    const entry = { body, gz, ts: Date.now() }
+    apiCache.set(key, entry)
     res.setHeader('Content-Type', 'application/json')
     res.setHeader('X-Cache', 'MISS')
-    send(req, res, body, gz)
+    send(req, res, body, gz, entry)
   } catch (err) {
     res.writeHead(502, { 'Content-Type': 'application/json' })
     res.end(JSON.stringify({ message: 'Upstream request failed', detail: String(err) }))
@@ -184,7 +206,7 @@ app.get('*', async (req, res) => {
       // document has to be revalidated.
       res.setHeader('Cache-Control', 'no-store, must-revalidate')
     }
-    send(req, res, entry.data, entry.gz)
+    send(req, res, entry.data, entry.gz, entry.gz ? entry : null)
   } catch {
     try {
       const html = await readFile(join(DIST, 'index.html'))

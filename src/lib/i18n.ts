@@ -112,7 +112,7 @@ const t = {
 
     ai_placeholder: 'Pregunta sobre el rendimiento del equipo...',
     ai_greeting: '¡Hola! Soy el asistente IA de Sanfer. Puedo ayudarte a analizar el rendimiento del equipo comercial, identificar áreas de mejora, comparar líneas y generar perspectivas sobre las simulaciones de ventas. ¿En qué te puedo ayudar?',
-    ai_no_key: 'Configura VITE_GEMINI_API_KEY en tu archivo .env para habilitar el Asistente IA.',
+    ai_no_key: 'El asistente de IA no está disponible en este momento.',
     ai_error: 'Error al conectar con Gemini. Verifica tu API key.',
     ai_thinking: 'Analizando datos...',
     ai_send: 'Enviar',
@@ -120,7 +120,7 @@ const t = {
 
     // General
     loading: 'Cargando...',
-    error: 'Error al cargar datos',
+    error: 'No hay datos disponibles en este momento.',
     retry: 'Reintentar',
     no_data: 'Sin datos disponibles',
     view_all: 'Ver todos',
@@ -383,14 +383,14 @@ const t = {
     ai_subtitle: 'Powered by Rolplay',
     ai_placeholder: 'Ask about team performance...',
     ai_greeting: "Hello! I'm the Sanfer AI assistant. I can help you analyze sales team performance, compare business lines, identify improvement areas, and generate insights from simulation data. How can I help?",
-    ai_no_key: 'Set VITE_GEMINI_API_KEY in your .env file to enable the AI Assistant.',
+    ai_no_key: 'The AI assistant is not available right now.',
     ai_error: 'Error connecting to Gemini. Check your API key.',
     ai_thinking: 'Analyzing data...',
     ai_send: 'Send',
     ai_clear: 'Clear chat',
 
     loading: 'Loading...',
-    error: 'Error loading data',
+    error: 'No data available right now.',
     retry: 'Retry',
     no_data: 'No data available',
     view_all: 'View all',

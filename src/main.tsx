@@ -26,7 +26,7 @@ class RootErrorBoundary extends Component<{ children: ReactNode }, { error: Erro
           <div style={{ fontSize: 40, marginBottom: 16 }}>⚠️</div>
           <h1 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Something went wrong</h1>
           <p style={{ fontSize: 13, color: '#94a3b8', marginBottom: 24, maxWidth: 480 }}>
-            {this.state.error.message}
+            No data available right now. Please reload the page.
           </p>
           <button
             onClick={() => window.location.reload()}
